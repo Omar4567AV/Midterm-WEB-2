@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="Mid.csproj" />
+  <Project Path="../UMS.BILL/UMS.BILL.csproj" />
+  <Project Path="../UMS.DAL/UMS.DAL.csproj" />
+  <Project Path="UMS.API.csproj" />
 </Solution>
