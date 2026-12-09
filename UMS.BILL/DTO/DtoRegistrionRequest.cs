@@ -4,7 +4,10 @@ using System.Text;
 
 namespace UMS.BILL.DTO
 {
-    internal class DtoRegistrionRequest
+    public class DtoRegistrionRequest
     {
+        public string StudentName { get; set; }
+        public string StudentEmail { get; set; }
+        public string CourseName { get; set; }
     }
 }
