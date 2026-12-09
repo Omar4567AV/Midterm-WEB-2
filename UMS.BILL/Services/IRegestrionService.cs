@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using UMS.BILL.DTO;
 
 namespace UMS.BILL.Services
 {
-    public  interface IRegestrionService
+    public interface IRegestrionService
     {
-        task<>
+        Task<DtoRegistrionRespons> RegisterAsync(DtoRegistrionRequest dto);
+        Task<IEnumerable<DtoRegistrionRespons>> GetByStudentAsync(int studentId);
     }
 }

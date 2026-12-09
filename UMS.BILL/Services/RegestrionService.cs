@@ -1,39 +1,71 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using UMS.BILL.DTO;
+using UMS.DAL.Models;
+using UMS.DAL.Repositories.Interfaces;
 
 namespace UMS.BILL.Services
 {
-    internal class RegestrionService
+    public class RegestrionService : IRegestrionService
     {
-        public class RegistrationConfiguration
-    : IEntityTypeConfiguration<Registration>
+        private readonly IRegistrationRepositories _repository;
+
+        public RegestrionService(IRegistrationRepositories repository)
         {
-            public void Configure(EntityTypeBuilder<Registration> builder)
+            _repository = repository;
+        }
+
+        public async Task<DtoRegistrionRespons> RegisterAsync(DtoRegistrionRequest dto)
+        {
+            if (!await _repository.StudentExistsAsync(dto.StudentId))
+                throw new Exception("Student does not exist.");
+
+            if (!await _repository.CourseExistsAsync(dto.CourseId))
+                throw new Exception("Course does not exist.");
+
+            if (!await _repository.SemesterExistsAsync(dto.SemesterId))
+                throw new Exception("Semester does not exist.");
+
+            if (await _repository.IsAlreadyRegisteredAsync(
+                dto.StudentId,
+                dto.CourseId,
+                dto.SemesterId))
             {
-                builder.HasKey(r => r.Id);
-
-                builder.HasIndex(r => new
-                {
-                    r.StudentId,
-                    r.CourseId,
-                    r.SemesterId
-                }).IsUnique();
-
-                builder.HasOne(r => r.Student)
-                    .WithMany()
-                    .HasForeignKey(r => r.StudentId);
-
-                builder.HasOne(r => r.Course)
-                    .WithMany()
-                    .HasForeignKey(r => r.CourseId);
-
-                builder.HasOne(r => r.Semester)
-                    .WithMany()
-                    .HasForeignKey(r => r.SemesterId);
+                throw new Exception(
+                    "Student is already registered for this course in this semester.");
             }
+
+            var registration = new RegistrationEntity
+            {
+                StudentId = dto.StudentId,
+                CourseId = dto.CourseId,
+                SemesterId = dto.SemesterId,
+                CreatedDate = DateTime.UtcNow
+            };
+
+            await _repository.AddAsync(registration);
+            await _repository.SaveChangesAsync();
+
+            return new DtoRegistrionRespons
+            {
+                Id = registration.Id,
+                StudentId = registration.StudentId,
+                CourseId = registration.CourseId,
+                SemesterId = registration.SemesterId,
+                RegistrationDate = registration.CreatedDate
+            };
+        }
+
+        public async Task<IEnumerable<DtoRegistrionRespons>> GetByStudentAsync(int studentId)
+        {
+            var registrations = await _repository.GetByStudentAsync(studentId);
+
+            return registrations.Select(r => new DtoRegistrionRespons
+            {
+                Id = r.Id,
+                StudentId = r.StudentId,
+                CourseId = r.CourseId,
+                SemesterId = r.SemesterId,
+                RegistrationDate = r.CreatedDate
+            });
         }
     }
 }
