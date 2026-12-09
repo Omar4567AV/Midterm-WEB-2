@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\UMS.BILL\UMS.BILL.csproj" />
-    <ProjectReference Include="..\UMS.DAL\UMS.DAL.csproj" />
+    <ProjectReference Include="UMS.BILL\UMS.BILL.csproj" />
+    <ProjectReference Include="UMS.DAL\UMS.DAL.csproj" />
   </ItemGroup>
 
 </Project>
